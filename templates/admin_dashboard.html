@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Medicine Expiry Reminder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logout {
+            background: #dc3545;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .logout:hover {
+            background: #b02a37;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #2471a3;
+            font-size: 30px;
+        }
+
+        .card.expired-card h2 {
+            color: #dc3545;
+        }
+
+        .card.urgent-card h2 {
+            color: #e67e22;
+        }
+
+        .card.safe-card h2 {
+            color: #198754;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2471a3;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: #f5f9fc;
+        }
+
+        h2 {
+            color: #2471a3;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .expired {
+            color: #b02a37;
+            background: #f8d7da;
+        }
+
+        .today {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .urgent {
+            color: #c05600;
+            background: #ffe5cc;
+        }
+
+        .expiring {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .safe {
+            color: #146c43;
+            background: #d1e7dd;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .table-container {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Medicine Expiry Reminder System</p>
+        </div>
+
+        <a href="{{ url_for('admin_logout') }}" class="logout">
+            Logout
+        </a>
+    </div>
+
+    <!-- Main Dashboard Summary Cards -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <h2>{{ total_users }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Medicines</h3>
+            <h2>{{ total_medicines }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Customers</h3>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Purchases</h3>
+            <h2>{{ total_purchases }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Medicine Expiry Summary -->
+
+    <h2>Medicine Expiry Summary</h2>
+
+    <div class="cards">
+
+        <div class="card expired-card">
+            <h3>Expired Medicines</h3>
+            <h2>{{ expired_count }}</h2>
+        </div>
+
+        <div class="card urgent-card">
+            <h3>Urgent Medicines</h3>
+            <h2>{{ urgent_count }}</h2>
+        </div>
+
+        <div class="card safe-card">
+            <h3>Safe Medicines</h3>
+            <h2>{{ safe_count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Purchase Expiry Summary -->
+
+    <h2>Purchase Expiry Summary</h2>
+
+    <div class="cards">
+
+        <div class="card expired-card">
+            <h3>Expired Purchases</h3>
+            <h2>{{ purchase_expired_count }}</h2>
+        </div>
+
+        <div class="card urgent-card">
+            <h3>Urgent Purchases</h3>
+            <h2>{{ purchase_urgent_count }}</h2>
+        </div>
+
+        <div class="card safe-card">
+            <h3>Safe Purchases</h3>
+            <h2>{{ purchase_safe_count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Registered Users Table -->
+
+    <div class="table-container">
+
+        <h2>Registered Users</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- All Registered Users' Medicines Table -->
+
+    <div class="table-container">
+
+        <h2>All Registered Users' Medicines</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Medicine ID</th>
+                    <th>Username</th>
+                    <th>User Email</th>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Expiry Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for medicine in medicines %}
+
+                <tr>
+                    <td>{{ medicine.id }}</td>
+                    <td>{{ medicine.username }}</td>
+                    <td>{{ medicine.email }}</td>
+                    <td>{{ medicine.medicine_name }}</td>
+                    <td>{{ medicine.quantity }}</td>
+                    <td>{{ medicine.expiry_date.strftime('%d-%m-%Y') }}</td>
+
+                    <td>
+                        {% if medicine.status == 'Expired' %}
+                            <span class="status expired">Expired</span>
+                        {% elif medicine.status == 'Expires Today' %}
+                            <span class="status today">Expires Today</span>
+                        {% elif medicine.status == 'Urgent' %}
+                            <span class="status urgent">Urgent</span>
+                        {% elif medicine.status == 'Expiring Soon' %}
+                            <span class="status expiring">Expiring Soon</span>
+                        {% else %}
+                            <span class="status safe">Safe</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No medicines found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- All Registered Users' Customers Table -->
+
+    <div class="table-container">
+
+        <h2>All Registered Users' Customers</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Username</th>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for customer in customers %}
+
+                <tr>
+                    <td>{{ customer.id }}</td>
+                    <td>{{ customer.username }}</td>
+                    <td>{{ customer.customer_name }}</td>
+                    <td>{{ customer.mobile_number }}</td>
+                    <td>{{ customer.email or 'Not provided' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No customers found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- All Registered Users' Purchases Table -->
+
+    <div class="table-container">
+
+        <h2>All Registered Users' Purchases</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Purchase ID</th>
+                    <th>Username</th>
+                    <th>Customer Name</th>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Purchase Date</th>
+                    <th>Expiry Date</th>
+                    <th>Expiry Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for purchase in purchases %}
+
+                <tr>
+                    <td>{{ purchase.id }}</td>
+                    <td>{{ purchase.username }}</td>
+                    <td>{{ purchase.customer_name or 'Customer not found' }}</td>
+                    <td>{{ purchase.medicine_name }}</td>
+                    <td>{{ purchase.quantity }}</td>
+                    <td>{{ purchase.purchase_date.strftime('%d-%m-%Y') }}</td>
+                    <td>{{ purchase.expiry_date.strftime('%d-%m-%Y') }}</td>
+
+                    <td>
+                        {% if purchase.status == 'Expired' %}
+                            <span class="status expired">Expired</span>
+                        {% elif purchase.status == 'Expires Today' %}
+                            <span class="status today">Expires Today</span>
+                        {% elif purchase.status == 'Urgent' %}
+                            <span class="status urgent">Urgent</span>
+                        {% elif purchase.status == 'Expiring Soon' %}
+                            <span class="status expiring">Expiring Soon</span>
+                        {% else %}
+                            <span class="status safe">Safe</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">No purchases found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

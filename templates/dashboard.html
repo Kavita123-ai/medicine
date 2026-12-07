@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicine Expiry Reminder Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 25px;
+            margin: 0;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .header h2 {
+            color: #2471a3;
+            margin: 0;
+        }
+
+        .welcome {
+            margin-top: 12px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 10px 13px;
+            background: #2471a3;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .navigation a:hover {
+            background: #1a5276;
+        }
+
+        .navigation .logout {
+            background: #dc3545;
+        }
+
+        .section-title {
+            margin-top: 30px;
+            color: #2471a3;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px #ddd;
+            border-top: 4px solid #2471a3;
+        }
+
+        .card h3 {
+            font-size: 28px;
+            color: #2471a3;
+            margin: 5px;
+        }
+
+        .card p {
+            font-size: 15px;
+            margin: 8px 0;
+        }
+
+        .expired-card {
+            border-top-color: #dc3545;
+        }
+
+        .today-card {
+            border-top-color: #fd7e14;
+        }
+
+        .urgent-card {
+            border-top-color: #ffc107;
+        }
+
+        .safe-card {
+            border-top-color: #198754;
+        }
+
+        .notification-box {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-left: 5px solid #ffc107;
+            box-shadow: 0 2px 5px #ddd;
+            text-align: left;
+        }
+
+        .notification-box p {
+            margin: 8px 0;
+        }
+
+        .safe-message {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            color: #256029;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .search-filter input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-btn {
+            background: #2471a3;
+            color: white;
+        }
+
+        .reset {
+            background: #666;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2471a3;
+            color: white;
+        }
+
+        tr:hover td {
+            background: #f4f8fc;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .expired {
+            color: #dc3545;
+        }
+
+        .urgent {
+            color: #e67e22;
+        }
+
+        .safe {
+            color: #198754;
+        }
+
+        .edit {
+            background: #ffc107;
+            color: black;
+            padding: 7px 11px;
+            border-radius: 5px;
+        }
+
+        .delete {
+            background: #dc3545;
+            color: white;
+            padding: 7px 11px;
+            border-radius: 5px;
+        }
+
+        .message {
+            background: #e8f5e9;
+            color: #256029;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        button {
+            border: none;
+            border-radius: 5px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .navigation {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="header">
+
+        <div>
+            <h2>💊 Medicine Expiry Reminder</h2>
+            <p class="welcome">
+                Welcome, {{ session['username'] }}!
+            </p>
+        </div>
+
+        <div class="navigation">
+
+            <a href="{{ url_for('add_medicine') }}">
+                Add Medicine
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                Customers
+            </a>
+
+            <a href="{{ url_for('add_customer') }}">
+                Add Customer
+            </a>
+
+            <a href="{{ url_for('add_purchase') }}">
+                Add Purchase
+            </a>
+
+            <a href="{{ url_for('purchases') }}">
+                Purchase History
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout">
+                Logout
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Summary Cards -->
+    <h3 class="section-title">Dashboard Overview</h3>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>{{ total_medicines }}</h3>
+            <p>Total Medicines</p>
+        </div>
+
+        <div class="card expired-card">
+            <h3>{{ expired_count }}</h3>
+            <p>Expired</p>
+        </div>
+
+        <div class="card today-card">
+            <h3>{{ today_count }}</h3>
+            <p>Expires Today</p>
+        </div>
+
+        <div class="card urgent-card">
+            <h3>{{ urgent_count }}</h3>
+            <p>Urgent</p>
+        </div>
+
+        <div class="card">
+            <h3>{{ expiring_count }}</h3>
+            <p>Expiring Soon</p>
+        </div>
+
+        <div class="card safe-card">
+            <h3>{{ safe_count }}</h3>
+            <p>Safe</p>
+        </div>
+
+    </div>
+
+    <!-- Expiry Notifications -->
+    <h3 class="section-title">
+        🔔 Medicine Expiry Notifications
+    </h3>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+
+            <div class="notification-box">
+
+                <strong>{{ notification.medicine_name }}</strong>
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+                    Status: {{ notification.status }}
+                </small>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="safe-message">
+            No expiry alerts. All medicines are safe!
+        </p>
+
+    {% endif %}
+
+    <!-- Search and Filter -->
+    <h3 class="section-title">Search and Filter Medicines</h3>
+
+    <form method="GET"
+          action="{{ url_for('dashboard') }}"
+          class="search-filter">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search medicine name..."
+            value="{{ search_query }}"
+        >
+
+        <select name="status">
+
+            <option value="All"
+                {% if status_filter == 'All' %}selected{% endif %}>
+                All Status
+            </option>
+
+            <option value="Expired"
+                {% if status_filter == 'Expired' %}selected{% endif %}>
+                Expired
+            </option>
+
+            <option value="Expires Today"
+                {% if status_filter == 'Expires Today' %}selected{% endif %}>
+                Expires Today
+            </option>
+
+            <option value="Urgent"
+                {% if status_filter == 'Urgent' %}selected{% endif %}>
+                Urgent
+            </option>
+
+            <option value="Expiring Soon"
+                {% if status_filter == 'Expiring Soon' %}selected{% endif %}>
+                Expiring Soon
+            </option>
+
+            <option value="Safe"
+                {% if status_filter == 'Safe' %}selected{% endif %}>
+                Safe
+            </option>
+
+        </select>
+
+        <button type="submit" class="search-btn">
+            Search
+        </button>
+
+        <a href="{{ url_for('dashboard') }}" class="reset">
+            Reset
+        </a>
+
+    </form>
+
+    <!-- Medicine Table -->
+    <h3 class="section-title">Medicine Details</h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Days Left</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for medicine in medicines %}
+
+                <tr>
+
+                    <td>{{ medicine.medicine_name }}</td>
+
+                    <td>{{ medicine.quantity }}</td>
+
+                    <td>{{ medicine.expiry_date }}</td>
+
+                    <td>{{ medicine.days_left }}</td>
+
+                    <td class="status
+                        {% if medicine.status == 'Expired' %}
+                            expired
+                        {% elif medicine.status == 'Urgent' %}
+                            urgent
+                        {% elif medicine.status == 'Safe' %}
+                            safe
+                        {% endif %}">
+
+                        {{ medicine.status }}
+
+                    </td>
+
+                    <td>
+
+                        <a class="edit"
+                           href="{{ url_for('edit_medicine', id=medicine.id) }}">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_medicine', id=medicine.id) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this medicine?');">
+
+                            <button class="delete" type="submit">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        No medicines found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</body>
+</html>

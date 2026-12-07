@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Purchase History - Medicine Expiry Reminder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #007bff;
+            text-align: center;
+        }
+
+        h2 {
+            color: #263b5e;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+        }
+
+        .customer-card {
+            background: #eef5ff;
+            border-left: 5px solid #007bff;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .customer-card p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #263b5e;
+            color: white;
+            padding: 14px 10px;
+        }
+
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f6fc;
+        }
+
+        tr:hover {
+            background: #eaf2ff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .expired {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .today {
+            background: #ffe5b4;
+            color: #854d0e;
+        }
+
+        .urgent {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .soon {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .safe {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 7px;
+            color: #666;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            margin: 8px;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .customer-btn {
+            background: #007bff;
+        }
+
+        .dashboard-btn {
+            background: #263b5e;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .bottom-actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💊 Medicine Expiry Reminder</h1>
+
+    <h2>Customer Purchase History</h2>
+
+    <p class="description">
+        View all medicine purchases and expiry details for this customer.
+    </p>
+
+    <!-- Customer Information -->
+
+    <div class="customer-card">
+
+        <h2>Customer Details</h2>
+
+        <p>
+            <strong>Customer Name:</strong>
+            {{ customer.customer_name }}
+        </p>
+
+        <p>
+            <strong>Mobile Number:</strong>
+            {{ customer.mobile_number }}
+        </p>
+
+    </div>
+
+    <!-- Purchase Records -->
+
+    <h2>Purchase Records</h2>
+
+    {% if purchases %}
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Purchase ID</th>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Purchase Date</th>
+                    <th>Expiry Date</th>
+                    <th>Days Left</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for purchase in purchases %}
+
+                <tr>
+
+                    <td>{{ purchase.id }}</td>
+
+                    <td>{{ purchase.medicine_name }}</td>
+
+                    <td>{{ purchase.quantity }}</td>
+
+                    <td>{{ purchase.purchase_date }}</td>
+
+                    <td>{{ purchase.expiry_date }}</td>
+
+                    <td>{{ purchase.days_left }}</td>
+
+                    <td>
+
+                        <span class="status
+                            {% if purchase.status == 'Expired' %}expired
+                            {% elif purchase.status == 'Expires Today' %}today
+                            {% elif purchase.status == 'Urgent' %}urgent
+                            {% elif purchase.status == 'Expiring Soon' %}soon
+                            {% else %}safe{% endif %}">
+
+                            {{ purchase.status }}
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            No purchases found for this customer.
+        </p>
+
+    {% endif %}
+
+    <!-- Navigation Buttons -->
+
+    <div class="bottom-actions">
+
+        <a class="btn customer-btn"
+           href="{{ url_for('customers') }}">
+            Back to Customers
+        </a>
+
+        <a class="btn dashboard-btn"
+           href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

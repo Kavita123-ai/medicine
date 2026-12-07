@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Purchase - Medicine Expiry Reminder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #007bff;
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b5e;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .navigation {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .navigation a:hover {
+            background: #0056b3;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>💊 Medicine Expiry Reminder</h1>
+
+    <h2>Edit Customer Purchase</h2>
+
+    <p class="description">
+        Update the medicine purchase details below.
+    </p>
+
+    <div class="form-container">
+
+        <form method="POST">
+
+            <label>Medicine Name:</label>
+
+            <input type="text"
+                   name="medicine_name"
+                   value="{{ purchase.medicine_name }}"
+                   required>
+
+            <label>Quantity:</label>
+
+            <input type="number"
+                   name="quantity"
+                   value="{{ purchase.quantity }}"
+                   min="1"
+                   required>
+
+            <label>Purchase Date:</label>
+
+            <input type="date"
+                   name="purchase_date"
+                   value="{{ purchase.purchase_date }}"
+                   required>
+
+            <label>Expiry Date:</label>
+
+            <input type="date"
+                   name="expiry_date"
+                   value="{{ purchase.expiry_date }}"
+                   required>
+
+            <button type="submit">
+                Update Purchase
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="navigation">
+
+        <a href="{{ url_for('purchases') }}">
+            Back to Purchase History
+        </a>
+
+    </div>
+
+</body>
+</html>

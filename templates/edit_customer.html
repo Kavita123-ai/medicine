@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Customer - Medicine Expiry Reminder</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #f0f4f8);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .header {
+            background: #2471a3;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .main-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .main-container h2 {
+            text-align: center;
+            color: #2471a3;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .form-container label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: bold;
+        }
+
+        .form-container input,
+        .form-container select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-container input:focus,
+        .form-container select:focus {
+            outline: none;
+            border-color: #2471a3;
+            box-shadow: 0 0 5px rgba(36,113,163,0.3);
+        }
+
+        .update-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .update-btn:hover {
+            background: #146c43;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #2471a3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .main-container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>💊 Medicine Expiry Reminder</h1>
+    </div>
+
+    <div class="main-container">
+
+        <h2>✏️ Edit Customer Details</h2>
+
+        <p class="description">
+            Update customer information and notification permissions.
+        </p>
+
+        <form method="POST">
+
+            <div class="form-container">
+
+                <label for="customer_name">Customer Name:</label>
+                <input type="text"
+                       id="customer_name"
+                       name="customer_name"
+                       value="{{ customer.customer_name }}"
+                       required>
+
+                <label for="mobile_number">Mobile Number:</label>
+                <input type="text"
+                       id="mobile_number"
+                       name="mobile_number"
+                       value="{{ customer.mobile_number }}"
+                       pattern="[0-9]{10,15}"
+                       maxlength="15"
+                       required>
+
+                <label for="email">Email Address:</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       value="{{ customer.email or '' }}"
+                       placeholder="Enter Customer Email Address"
+                       required>
+
+                <label for="sms_consent">SMS Permission:</label>
+                <select id="sms_consent" name="sms_consent">
+                    <option value="yes"
+                        {% if customer.sms_consent %}selected{% endif %}>
+                        Yes
+                    </option>
+
+                    <option value="no"
+                        {% if not customer.sms_consent %}selected{% endif %}>
+                        No
+                    </option>
+                </select>
+
+                <label for="call_consent">Call Permission:</label>
+                <select id="call_consent" name="call_consent">
+                    <option value="yes"
+                        {% if customer.call_consent %}selected{% endif %}>
+                        Yes
+                    </option>
+
+                    <option value="no"
+                        {% if not customer.call_consent %}selected{% endif %}>
+                        No
+                    </option>
+                </select>
+
+                <button type="submit" class="update-btn">
+                    Update Customer
+                </button>
+
+            </div>
+
+        </form>
+
+        <a href="{{ url_for('customers') }}" class="back-link">
+            ← Back to Customers
+        </a>
+
+    </div>
+
+</body>
+</html>

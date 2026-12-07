@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Purchase - Medicine Expiry Reminder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #007bff;
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b5e;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: -7px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .message {
+            max-width: 500px;
+            margin: 10px auto;
+            padding: 12px;
+            background: #e8f5e9;
+            color: #267339;
+            border-radius: 6px;
+        }
+
+        .error-message {
+            max-width: 500px;
+            margin: 15px auto;
+            padding: 15px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .navigation {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 10px 16px;
+            margin: 5px;
+            color: white;
+            background: #007bff;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .navigation a:hover {
+            background: #0056b3;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>💊 Medicine Expiry Reminder</h1>
+
+    <h2>Add Customer Purchase</h2>
+
+    <p class="description">
+        Enter the customer medicine purchase details below.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if customers and medicines %}
+
+    <form action="{{ url_for('add_purchase') }}" method="POST">
+
+        <div class="form-container">
+
+            <label>Select Customer:</label>
+
+            <select name="customer_id" required>
+                <option value="">-- Select Customer --</option>
+
+                {% for customer in customers %}
+                <option value="{{ customer.id }}">
+                    {{ customer.customer_name }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <label>Medicine Name:</label>
+
+            <select name="medicine_name"
+                    id="medicine_name"
+                    required
+                    onchange="updateExpiryDate()">
+
+                <option value="" data-expiry="">
+                    -- Select Medicine --
+                </option>
+
+                {% for medicine in medicines %}
+                <option
+                    value="{{ medicine.medicine_name }}"
+                    data-expiry="{{ medicine.expiry_date.strftime('%Y-%m-%d') if medicine.expiry_date else '' }}">
+
+                    {{ medicine.medicine_name }}
+                    (Expiry: {{ medicine.expiry_date.strftime('%d-%m-%Y') if medicine.expiry_date else 'Not available' }})
+
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <label>Quantity:</label>
+
+            <input type="number"
+                   name="quantity"
+                   placeholder="Enter Quantity"
+                   min="1"
+                   required>
+
+            <label>Purchase Date:</label>
+
+            <input type="date"
+                   name="purchase_date"
+                   id="purchase_date"
+                   value="{{ today }}"
+                   required>
+
+            <p class="help-text">
+                Automatically filled with today's date. You can edit it.
+            </p>
+
+            <label>Medicine Expiry Date:</label>
+
+            <input type="date"
+                   name="expiry_date"
+                   id="expiry_date"
+                   required>
+
+            <p class="help-text">
+                Automatically fetched from the selected medicine.
+                You can edit the date if necessary.
+            </p>
+
+            <button type="submit">
+                Save Purchase
+            </button>
+
+        </div>
+
+    </form>
+
+    {% elif not customers %}
+
+        <div class="error-message">
+            No customers found. Please add a customer first.
+            <br><br>
+            <a href="{{ url_for('add_customer') }}">
+                Add Customer
+            </a>
+        </div>
+
+    {% elif not medicines %}
+
+        <div class="error-message">
+            No medicines found. Please add a medicine first.
+            <br><br>
+            <a href="{{ url_for('dashboard') }}">
+                Back to Dashboard
+            </a>
+        </div>
+
+    {% endif %}
+
+    <div class="navigation">
+
+        <a href="{{ url_for('customers') }}">
+            Back to Customers
+        </a>
+
+        <a href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <script>
+
+        // Automatically set today's purchase date
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const purchaseDate =
+                document.getElementById("purchase_date");
+
+            if (!purchaseDate.value) {
+
+                const today = new Date();
+
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, "0");
+                const day = String(today.getDate()).padStart(2, "0");
+
+                purchaseDate.value = `${year}-${month}-${day}`;
+            }
+
+        });
+
+        // Automatically fetch expiry date from selected medicine
+        function updateExpiryDate() {
+
+            const medicineSelect =
+                document.getElementById("medicine_name");
+
+            const selectedOption =
+                medicineSelect.options[medicineSelect.selectedIndex];
+
+            const expiryDate =
+                selectedOption.getAttribute("data-expiry");
+
+            document.getElementById("expiry_date").value =
+                expiryDate || "";
+
+        }
+
+    </script>
+
+</body>
+</html>
